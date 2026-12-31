@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Patterns in OOP — Presentation | EN / FR</title>
+<style>
+  :root{
+    --navy:#0F2342; --navy2:#0A1930; --navy3:#162F57;
+    --teal:#14B8A6; --teal-dark:#0F766E; --amber:#F59E0B; --violet:#8B5CF6; --sky:#38BDF8;
+    --ink:#1E293B; --muted:#64748B; --line:#E2E8F0; --bg:#EEF2F7;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(160deg,var(--navy2),var(--navy) 55%,#1B3A66);color:var(--ink);min-height:100vh}
+  a{color:inherit}
+  /* Top bar */
+  .topbar{max-width:1240px;margin:0 auto;padding:18px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#fff}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--sky));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;letter-spacing:.5px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .brand h1{margin:0;font-size:20px;line-height:1.15}
+  .brand p{margin:3px 0 0;font-size:13px;color:#CBD5E1}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lang-switch{display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px}
+  .lang-switch button{border:0;background:transparent;color:#E2E8F0;padding:8px 18px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px}
+  .lang-switch button.active{background:#fff;color:var(--navy)}
+  .btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#fff;padding:9px 14px;border-radius:999px;font-weight:600;cursor:pointer;font-size:13px}
+  .btn:hover{background:rgba(255,255,255,.20)}
+  .btn.active{background:var(--teal);border-color:var(--teal)}
+  .meta{max-width:1240px;margin:0 auto;padding:0 20px 12px;color:#CBD5E1;font-size:13px;display:flex;gap:18px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:6px}
+  /* Progress */
+  .progress{max-width:1240px;margin:0 auto;padding:0 20px}
+  .progress-track{height:6px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden}
+  #progress-bar{height:100%;width:16.66%;background:linear-gradient(90deg,var(--teal),var(--sky));transition:width .35s ease}
+  /* Stage */
+  .stage{max-width:1240px;margin:16px auto 0;padding:0 20px}
+  .slide{display:none;background:#fff;border-radius:var(--radius);box-shadow:0 24px 60px rgba(0,0,0,.35);padding:34px 38px 30px;min-height:560px;animation:fade .35s ease}
+  .slide.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .slide-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--teal-dark);text-transform:uppercase;margin:0 0 8px}
+  .slide h2{margin:0;font-size:32px;line-height:1.15;color:var(--navy)}
+  .subtitle{margin:8px 0 0;color:var(--muted);font-size:16px}
+  .badge{flex-shrink:0;background:var(--navy);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+  .badge small{display:block;font-weight:500;color:#CBD5E1;font-size:11px;text-align:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+  .card{border:1.5px solid var(--line);border-radius:16px;padding:20px;background:#F8FAFC}
+  .card h3{margin:0 0 10px;font-size:17px;color:var(--navy)}
+  .card p{margin:0;color:#334155;line-height:1.55;font-size:15px}
+  .label{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal-dark);margin-bottom:10px}
+  .label.amber{color:#B45309}.label.violet{color:#6D28D9}
+  .icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:22px}
+  .icon.teal{background:#CCFBF1}.icon.amber{background:#FEF3C7}.icon.violet{background:#EDE9FE}.icon.sky{background:#E0F2FE}
+  .family{border-top:6px solid var(--teal)}
+  .family.structural{border-top-color:var(--amber)}
+  .family.behavioral{border-top-color:var(--violet)}
+  .family .q{font-weight:800;color:var(--navy);font-size:16px;margin:10px 0 6px}
+  .family .ex{margin-top:14px;background:#fff;border:1px dashed #CBD5E1;border-radius:10px;padding:10px 12px;font-size:14px}
+  .family .ex strong{color:var(--navy)}
+  .strip{margin-top:18px;background:var(--navy);color:#fff;border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .strip .item{display:flex;align-items:center;gap:10px;font-weight:700}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .takeaway{margin-top:16px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5}
+  .takeaway strong{color:#064E3B}
+  .authors{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .author{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;font-weight:600}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .book{font-style:italic;color:var(--navy);font-weight:700}
+  /* Steps */
+  .steps{list-style:none;padding:0;margin:14px 0 0}
+  .steps li{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+  .num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .steps strong{color:var(--navy)}
+  .proscons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .pro{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+  .con{background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+  .pro strong{color:#065F46}.con strong{color:#9A3412}
+  .uml-wrap{background:#F8FAFC;border:1.5px solid var(--line);border-radius:16px;padding:16px}
+  .uml-wrap h3{margin:0 0 8px;font-size:15px;color:var(--navy);text-align:center}
+  .uml-wrap .cap{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
+  .ps{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#EFF6FF;border-left:5px solid var(--sky);font-size:15px;line-height:1.5}
+  .ps strong{color:var(--navy)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .half{border-radius:16px;padding:20px;border:1.5px solid var(--line)}
+  .half.adapter{border-top:6px solid var(--amber);background:#FFFBEB}
+  .half.observer{border-top:6px solid var(--violet);background:#F5F3FF}
+  .half h3{margin:0 0 4px;font-size:19px;color:var(--navy)}
+  .half .tag{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .half p{font-size:14.5px;line-height:1.55;color:#334155;margin:8px 0}
+  .half p strong{color:var(--navy)}
+  .mini-uml{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#334155}
+  .legend b{color:var(--navy)}
+  .legend .sym{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;font-weight:800;margin-right:6px;font-size:13px}
+  .rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+  .rule{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px}
+  .rule .n{font-size:28px;font-weight:800;color:var(--teal)}
+  .rule p{margin:6px 0 0;font-weight:700;color:var(--navy);line-height:1.4}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.5}
+  .checklist li:last-child{border-bottom:0}
+  .checklist .tick{color:var(--teal-dark);font-weight:800;margin-right:8px}
+  .keymsg{background:linear-gradient(135deg,var(--navy),var(--navy3));color:#fff;border-radius:14px;padding:18px 20px;margin-top:16px;text-align:center}
+  .keymsg strong{font-size:18px}
+  .discussion{margin-top:16px;border:2px dashed var(--amber);background:#FFFBEB;border-radius:14px;padding:18px 20px}
+  .discussion h3{margin:0 0 8px;color:#92400E;font-size:17px}
+  .discussion p{margin:0;font-size:16px;line-height:1.55;color:#78350F;font-weight:600}
+  .warn{background:#FEF2F2;border:1px solid #FECACA;border-radius:14px;padding:16px 18px}
+  .warn h3{margin:0 0 8px;color:#991B1B}
+  .warn p{margin:0;line-height:1.55;color:#7F1D1D;font-size:15px}
+  /* Notes */
+  #notes-panel{max-width:1240px;margin:16px auto 0;padding:0 20px}
+  .notes-inner{background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:16px;padding:20px 22px;display:none}
+  .notes-inner.open{display:block}
+  .notes-inner h3{margin:0 0 10px;color:#9A3412;font-size:16px}
+  .note{display:none}
+  .note.active{display:block}
+  .note p{margin:0 0 8px;line-height:1.6;color:#431407;font-size:14.5px}
+  .note .time{display:inline-block;background:#9A3412;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin-bottom:10px}
+  /* Bottom nav */
+  .bottom-nav{max-width:1240px;margin:18px auto 0;padding:0 20px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#fff}
+  .nav-btn{background:#fff;color:var(--navy);border:0;padding:12px 22px;border-radius:999px;font-weight:800;cursor:pointer;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .nav-btn:disabled{opacity:.45;cursor:not-allowed}
+  .dots{display:flex;gap:8px;align-items:center}
+  .dot-btn{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent;cursor:pointer;padding:0}
+  .dot-btn.active{background:var(--teal);border-color:var(--teal)}
+  .counter{font-weight:700;font-size:14px}
+  .hint{font-size:12px;color:#CBD5E1}
+  @media(max-width:900px){
+    .grid2,.grid3,.split,.rules,.proscons{grid-template-columns:1fr}
+    .slide{padding:24px 20px}
+    .slide h2{font-size:26px}
+    .slide-head{flex-direction:column}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.controls,.progress,.bottom-nav,#notes-panel,.meta{display:none!important}
+    .stage{max-width:none;padding:0}
+    .slide{display:block!important;page-break-after:always;box-shadow:none;border:1px solid #ddd;margin-bottom:20px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">DP</div>
+    <div>
+      <h1 data-en="Design Patterns in Object-Oriented Programming" data-fr="Patrons de conception en programmation orientée objet">Design Patterns in Object-Oriented Programming</h1>
+      <p data-en="Beginner-friendly presentation • 6 slides • ≈ 23 minutes" data-fr="Présentation pour débutants • 6 diapositives • ≈ 23 minutes">Beginner-friendly presentation • 6 slides • ≈ 23 minutes</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="lang-switch" role="group" aria-label="Language / Langue">
+      <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+      <button id="btn-fr" onclick="setLang('fr')">FR</button>
+    </div>
+    <button class="btn" id="notes-btn" onclick="toggleNotes()" data-en="🎤 Speaker Notes" data-fr="🎤 Notes du présentateur">🎤 Speaker Notes</button>
+    <button class="btn" onclick="toggleFullscreen()" data-en="⛶ Fullscreen" data-fr="⛶ Plein écran">⛶ Fullscreen</button>
+  </div>
+</header>
+
+<div class="meta">
+  <span data-en="👥 Audience: beginner programming students" data-fr="👥 Public : étudiants débutants en programmation">👥 Audience: beginner programming students</span>
+  <span data-en="⏱ 3–4 minutes per slide • under 30 minutes total" data-fr="⏱ 3 à 4 minutes par diapositive • moins de 30 minutes au total">⏱ 3–4 minutes per slide • under 30 minutes total</span>
+  <span data-en="🌐 Fully translated: English ⇄ French" data-fr="🌐 Traduction complète : anglais ⇄ français">🌐 Fully translated: English ⇄ French</span>
+</div>
+
+<div class="progress"><div class="progress-track"><div id="progress-bar"></div></div></div>
+
+<main class="stage">
+
+<!-- SLIDE 1 -->
+<section class="slide active" id="slide-0">
+  <div class="slide-head">
+    <div>
+      <p class="kicker" data-en="Introduction • Slide 1 of 6" data-fr="Introduction • Diapositive 1 sur 6">Introduction • Slide 1 of 6</p>
+      <h2 data-en="What Is a Design Pattern?" data-fr="Qu'est-ce qu'un patron de conception ?">What Is a Design Pattern?</h2>
+      <p class="subtitle" data-en="A reusable way of thinking about design — not a copy-paste code snippet." data-fr="Une manière réutilisable de penser la conception — pas un bout de code à copier-coller.">A reusable way of thinking about design — not a copy-paste code snippet.</p>
+    </div>
+    <div class="badge">01 / 06<small data-en="≈ 3 min" data-fr="≈ 3 min">≈ 3 min</small></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="label" data-en="Definition" data-fr="Définition">Definition</div>
+      <p data-en="A <strong>Design Pattern</strong> is a <strong>reusable, general solution</strong> to a <strong>recurring software design problem</strong>. It is <strong>not ready-to-use code</strong> — it is a proven blueprint you adapt to your own situation." data-fr="Un <strong>patron de conception</strong> est une <strong>solution générale et réutilisable</strong> à un <strong>problème de conception récurrent</strong> en logiciel. Ce n'est <strong>pas du code prêt à l'emploi</strong> — c'est un modèle éprouvé que vous adaptez à votre propre situation.">A <strong>Design Pattern</strong> is a <strong>reusable, general solution</strong> to a <strong>recurring software design problem</strong>. It is <strong>not ready-to-use code</strong> — it is a proven blueprint you adapt to your own situation.</p>
+      <div class="takeaway" style="margin-top:14px" data-en="💡 <strong>Remember:</strong> A pattern is a shared language. When a team says “Observer”, everyone pictures the same structure." data-fr="💡 <strong>À retenir :</strong> Un patron est un langage commun. Quand une équipe dit « Observer », tout le monde imagine la même structure.">💡 <strong>Remember:</strong> A pattern is a shared language. When a team says “Observer”, everyone pictures the same structure.</div>
+    </div>
+
+    <div class="card">
+      <div class="label amber" data-en="Real-world analogy" data-fr="Analogie du monde réel">Real-world analogy</div>
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div class="icon amber">🏠</div>
+        <div>
+          <h3 data-en="Like an architectural blueprint" data-fr="Comme un plan d'architecte">Like an architectural blueprint</h3>
+          <p data-en="An architect does not invent a new plan for every house. She uses a proven blueprint and adapts it to the land, the family and the budget. Design Patterns work the same way for software." data-fr="Un architecte n'invente pas un nouveau plan pour chaque maison. Elle utilise un plan éprouvé et l'adapte au terrain, à la famille et au budget. Les patrons de conception fonctionnent de la même manière pour le logiciel.">An architect does not invent a new plan for every house. She uses a proven blueprint and adapts it to the land, the family and the budget. Design Patterns work the same way for software.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="label" data-en="Where it all began" data-fr="D'où tout a commencé">Where it all began</div>
+    <h3 style="font-size:20px" data-en="The Gang of Four (GoF) — 1994" data-fr="Le Gang des Quatre (GoF) — 1994">The Gang of Four (GoF) — 1994</h3>
+    <p><span class="book" data-en="Design Patterns: Elements of Reusable Object-Oriented Software" data-fr="Design Patterns: Elements of Reusable Object-Oriented Software">Design Patterns: Elements of Reusable Object-Oriented Software</span> <span data-en="— 23 classic patterns documented for object-oriented programming." data-fr="— 23 patrons classiques documentés pour la programmation orientée objet.">— 23 classic patterns documented for object-oriented programming.</span></p>
+    <div class="authors">
+      <span class="author"><span class="avatar">EG</span> Erich Gamma</span>
+      <span class="author"><span class="avatar">RH</span> Richard Helm</span>
+      <span class="author"><span class="avatar">RJ</span> Ralph Johnson</span>
+      <span class="author"><span class="avatar">JV</span> John Vlissides</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide" id="slide-1">
+  <div class="slide-head">
+    <div>
+      <p class="kicker" data-en="The big picture • Slide 2 of 6" data-fr="Vue d'ensemble • Diapositive 2 sur 6">The big picture • Slide 2 of 6</p>
+      <h2 data-en="Three Families of Patterns" data-fr="Les trois familles de patrons">Three Families of Patterns</h2>
+      <p class="subtitle" data-en="Every pattern answers one of three questions." data-fr="Chaque patron répond à l'une de ces trois questions.">Every pattern answers one of three questions.</p>
+    </div>
+    <div class="badge">02 / 06<small data-en="≈ 4 min" data-fr="≈ 4 min">≈ 4 min</small></div>
+  </div>
+
+  <div class="grid3">
+    <div class="card family">
+      <div class="icon teal">🏭</div>
+      <h3 data-en="1. Creational" data-fr="1. Créationnels">1. Creational</h3>
+      <p class="q" data-en="How are objects created?" data-fr="Comment les objets sont-ils créés ?">How are objects created?</p>
+      <p data-en="Focus: object creation — making instantiation flexible and controlled." data-fr="Axe : la création d'objets — rendre l'instanciation flexible et contrôlée.">Focus: object creation — making instantiation flexible and controlled.</p>
+      <div class="ex" data-en="Example: <strong>Singleton</strong>" data-fr="Exemple : <strong>Singleton</strong>">Example: <strong>Singleton</strong></div>
+    </div>
+    <div class="card family structural">
+      <div class="icon amber">🧩</div>
+      <h3 data-en="2. Structural" data-fr="2. Structurels">2. Structural</h3>
+      <p class="q" data-en="How are classes and objects organized and connected?" data-fr="Comment les classes et les objets sont-ils organisés et reliés ?">How are classes and objects organized and connected?</p>
+      <p data-en="Focus: structure and connections between classes and objects." data-fr="Axe : la structure et les connexions entre les classes et les objets.">Focus: structure and connections between classes and objects.</p>
+      <div class="ex" data-en="Example: <strong>Adapter</strong>" data-fr="Exemple : <strong>Adapter</strong>">Example: <strong>Adapter</strong></div>
+    </div>
+    <div class="card family behavioral">
+      <div class="icon violet">💬</div>
+      <h3 data-en="3. Behavioral" data-fr="3. Comportementaux">3. Behavioral</h3>
+      <p class="q" data-en="How do objects communicate and share responsibilities?" data-fr="Comment les objets communiquent-ils et partagent-ils leurs responsabilités ?">How do objects communicate and share responsibilities?</p>
+      <p data-en="Focus: communication and behavior between objects." data-fr="Axe : la communication et le comportement entre les objets.">Focus: communication and behavior between objects.</p>
+      <div class="ex" data-en="Example: <strong>Observer</strong>" data-fr="Exemple : <strong>Observer</strong>">Example: <strong>Observer</strong></div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <span class="item"><span class="dot" style="background:#14B8A6"></span> Singleton → <span data-en="Creational" data-fr="Créationnel">Creational</span></span>
+    <span class="item"><span class="dot" style="background:#F59E0B"></span> Adapter → <span data-en="Structural" data-fr="Structurel">Structural</span></span>
+    <span class="item"><span class="dot" style="background:#8B5CF6"></span> Observer → <span data-en="Behavioral" data-fr="Comportemental">Behavioral</span></span>
+  </div>
+
+  <div class="takeaway" data-en="✅ If you remember only one thing: <strong>creation, structure, or behavior</strong> — you can place any pattern in its family." data-fr="✅ Si vous ne retenez qu'une chose : <strong>création, structure ou comportement</strong> — vous pourrez classer tout patron dans sa famille.">✅ If you remember only one thing: <strong>creation, structure, or behavior</strong> — you can place any pattern in its family.</div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide" id="slide-2">
+  <div class="slide-head">
+    <div>
+      <p class="kicker" data-en="Creational pattern • Slide 3 of 6" data-fr="Patron créationnel • Diapositive 3 sur 6">Creational pattern • Slide 3 of 6</p>
+      <h2 data-en="Singleton — Only One Instance" data-fr="Singleton — Une seule instance">Singleton — Only One Instance</h2>
+      <p class="subtitle" data-en="One class, one shared object, controlled access." data-fr="Une classe, un objet partagé, un accès contrôlé.">One class, one shared object, controlled access.</p>
+    </div>
+    <div class="badge">03 / 06<small data-en="≈ 4 min" data-fr="≈ 4 min">≈ 4 min</small></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="ps" data-en="❓ <strong>Problem:</strong> How can we ensure that a class has <strong>only one instance</strong>?" data-fr="❓ <strong>Problème :</strong> Comment s'assurer qu'une classe n'a <strong>qu'une seule instance</strong> ?">❓ <strong>Problem:</strong> How can we ensure that a class has <strong>only one instance</strong>?</div>
+      <div class="ps" style="background:#ECFDF5;border-left-color:#14B8A6" data-en="✅ <strong>Solution:</strong> Create a <strong>single shared instance</strong> and provide <strong>controlled access</strong> to it." data-fr="✅ <strong>Solution :</strong> Créer une <strong>instance partagée unique</strong> et fournir un <strong>accès contrôlé</strong> à cette instance.">✅ <strong>Solution:</strong> Create a <strong>single shared instance</strong> and provide <strong>controlled access</strong> to it.</div>
+      <div class="ps" style="background:#FFFBEB;border-left-color:#F59E0B" data-en="🌍 <strong>Real-world example:</strong> A shared <strong>application configuration manager</strong> — one central place for settings, used by the whole app." data-fr="🌍 <strong>Exemple réel :</strong> Un <strong>gestionnaire de configuration partagé</strong> — un lieu central pour les réglages, utilisé par toute l'application.">🌍 <strong>Real-world example:</strong> A shared <strong>application configuration manager</strong> — one central place for settings, used by the whole app.</div>
+
+      <h3 style="margin:16px 0 4px;color:var(--navy)" data-en="How it works" data-fr="Comment ça fonctionne">How it works</h3>
+      <ol class="steps">
+        <li><span class="num">1</span><span data-en="<strong>Private constructor</strong> — no one outside can create new instances." data-fr="<strong>Constructeur privé</strong> — personne à l'extérieur ne peut créer de nouvelles instances."><strong>Private constructor</strong> — no one outside can create new instances.</span></li>
+        <li><span class="num">2</span><span data-en="<strong>One shared instance</strong> — stored inside the class itself." data-fr="<strong>Une instance partagée</strong> — stockée à l'intérieur de la classe elle-même."><strong>One shared instance</strong> — stored inside the class itself.</span></li>
+        <li><span class="num">3</span><span data-en="<strong>Global access point</strong> — getInstance() returns that same instance every time." data-fr="<strong>Point d'accès global</strong> — getInstance() retourne toujours la même instance."><strong>Global access point</strong> — getInstance() returns that same instance every time.</span></li>
+      </ol>
+
+      <div class="proscons">
+        <div class="pro" data-en="👍 <strong>Advantage:</strong> Guaranteed single point of access; easy to control shared resources." data-fr="👍 <strong>Avantage :</strong> Point d'accès unique garanti ; facile de contrôler les ressources partagées.">👍 <strong>Advantage:</strong> Guaranteed single point of access; easy to control shared resources.</div>
+        <div class="con" data-en="👎 <strong>Disadvantage:</strong> Can become hidden global state; harder to test if overused." data-fr="👎 <strong>Inconvénient :</strong> Peut devenir un état global caché ; plus difficile à tester si utilisé à l'excès.">👎 <strong>Disadvantage:</strong> Can become hidden global state; harder to test if overused.</div>
+      </div>
+    </div>
+
+    <div class="uml-wrap">
+      <h3 data-en="UML Class Diagram — Singleton" data-fr="Diagramme UML — Singleton">UML Class Diagram — Singleton</h3>
+      <svg viewBox="0 0 420 300" width="100%" role="img" aria-label="Singleton UML diagram">
+        <rect x="90" y="20" width="240" height="240" rx="10" fill="#fff" stroke="#0F2342" stroke-width="2"/>
+        <rect x="90" y="20" width="240" height="48" rx="10" fill="#0F2342"/>
+        <text x="210" y="50" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Singleton</text>
+        <line x1="90" y1="68" x2="330" y2="68" stroke="#E2E8F0" stroke-width="2"/>
+        <text x="105" y="95" font-size="14" fill="#1E293B">- instance : Singleton</text>
+        <text x="105" y="122" font-size="14" fill="#1E293B">- config : Config</text>
+        <line x1="90" y1="140" x2="330" y2="140" stroke="#E2E8F0" stroke-width="2"/>
+        <text x="105" y="168" font-size="14" fill="#1E293B">- Singleton()</text>
+        <text x="105" y="195" font-size="14" fill="#1E293B">+ getInstance() : Singleton</text>
+        <text x="105" y="222" font-size="14" fill="#1E293B">+ getConfig() : Config</text>
+        <text x="105" y="248" font-size="12" fill="#64748B" data-en="private constructor" data-fr="constructeur privé">private constructor</text>
+        <path d="M330 90 C 370 90, 370 150, 330 150" fill="none" stroke="#14B8A6" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="365" y="125" font-size="11" fill="#0F766E" text-anchor="middle" data-en="only one" data-fr="une seule">only one</text>
+      </svg>
+      <p class="cap" data-en="− = private • + = public • The constructor is private, so only the class itself can create the instance." data-fr="− = privé • + = public • Le constructeur est privé, donc seule la classe elle-même peut créer l'instance.">− = private • + = public • The constructor is private, so only the class itself can create the instance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide" id="slide-3">
+  <div class="slide-head">
+    <div>
+      <p class="kicker" data-en="Structural + Behavioral • Slide 4 of 6" data-fr="Structurel + Comportemental • Diapositive 4 sur 6">Structural + Behavioral • Slide 4 of 6</p>
+      <h2 data-en="Adapter &amp; Observer — Connecting and Notifying" data-fr="Adapter et Observer — Relier et notifier">Adapter &amp; Observer — Connecting and Notifying</h2>
+      <p class="subtitle" data-en="Two patterns, two different jobs: make things work together, and keep them in sync." data-fr="Deux patrons, deux rôles différents : faire travailler les éléments ensemble, et les garder synchronisés.">Two patterns, two different jobs: make things work together, and keep them in sync.</p>
+    </div>
+    <div class="badge">04 / 06<small data-en="≈ 5 min" data-fr="≈ 5 min">≈ 5 min</small></div>
+  </div>
+
+  <div class="split">
+    <!-- Adapter -->
+    <div class="half adapter">
+      <div class="tag" data-en="A • Structural" data-fr="A • Structurel">A • Structural</div>
+      <h3>🔌 Adapter</h3>
+      <p data-en="❓ <strong>Problem:</strong> Two <strong>incompatible interfaces</strong> need to communicate." data-fr="❓ <strong>Problème :</strong> Deux <strong>interfaces incompatibles</strong> doivent communiquer.">❓ <strong>Problem:</strong> Two <strong>incompatible interfaces</strong> need to communicate.</p>
+      <p data-en="✅ <strong>Solution:</strong> An <strong>Adapter acts as a bridge</strong> between them." data-fr="✅ <strong>Solution :</strong> Un <strong>Adapter agit comme un pont</strong> entre les deux.">✅ <strong>Solution:</strong> An <strong>Adapter acts as a bridge</strong> between them.</p>
+      <p data-en="🌍 <strong>Analogy:</strong> An <strong>electrical plug adapter</strong> — it lets a plug fit a different socket." data-fr="🌍 <strong>Analogie :</strong> Un <strong>adaptateur de prise électrique</strong> — il permet à une fiche de s'adapter à une autre prise.">🌍 <strong>Analogy:</strong> An <strong>electrical plug adapter</strong> — it lets a plug fit a different socket.</p>
+      <div class="mini-uml">
+        <svg viewBox="0 0 360 190" width="100%" role="img" aria-label="Adapter UML diagram">
+          <rect x="20" y="15" width="110" height="42" rx="8" fill="#0F2342"/><text x="75" y="41" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Client</text>
+          <rect x="125" y="85" width="120" height="52" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="185" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">Adapter</text><text x="185" y="126" text-anchor="middle" font-size="11" fill="#92400E">+ request()</text>
+          <rect x="230" y="15" width="110" height="42" rx="8" fill="#fff" stroke="#0F2342" stroke-width="2"/><text x="285" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="#0F2342">Adaptee</text>
+          <line x1="75" y1="57" x2="150" y2="85" stroke="#0F2342" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="245" y1="100" x2="285" y2="57" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="95" y="75" font-size="11" fill="#64748B" data-en="uses" data-fr="utilise">uses</text>
+          <text x="255" y="75" font-size="11" fill="#92400E" data-en="adapts" data-fr="adapte">adapts</text>
+          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0F2342"/></marker></defs>
+        </svg>
+      </div>
+      <div class="proscons" style="grid-template-columns:1fr">
+        <div class="pro" data-en="👍 <strong>Advantage:</strong> Existing code works together without changing either side." data-fr="👍 <strong>Avantage :</strong> Le code existant fonctionne ensemble sans modifier ni l'un ni l'autre.">👍 <strong>Advantage:</strong> Existing code works together without changing either side.</div>
+        <div class="con" data-en="👎 <strong>Disadvantage:</strong> Adds an extra layer; too many adapters can complicate the design." data-fr="👎 <strong>Inconvénient :</strong> Ajoute une couche supplémentaire ; trop d'adaptateurs peuvent compliquer la conception.">👎 <strong>Disadvantage:</strong> Adds an extra layer; too many adapters can complicate the design.</div>
+      </div>
+    </div>
+
+    <!-- Observer -->
+    <div class="half observer">
+      <div class="tag" data-en="B • Behavioral" data-fr="B • Comportemental">B • Behavioral</div>
+      <h3>🔔 Observer</h3>
+      <p data-en="❓ <strong>Problem:</strong> Multiple objects need to be <strong>notified when another object's state changes</strong>." data-fr="❓ <strong>Problème :</strong> Plusieurs objets doivent être <strong>notifiés quand l'état d'un autre objet change</strong>.">❓ <strong>Problem:</strong> Multiple objects need to be <strong>notified when another object's state changes</strong>.</p>
+      <p data-en="✅ <strong>Solution:</strong> The <strong>Subject automatically notifies</strong> its registered Observers." data-fr="✅ <strong>Solution :</strong> Le <strong>Subject notifie automatiquement</strong> ses Observers enregistrés.">✅ <strong>Solution:</strong> The <strong>Subject automatically notifies</strong> its registered Observers.</p>
+      <p data-en="🌍 <strong>Example:</strong> Subscribers receiving a notification when a channel publishes new content." data-fr="🌍 <strong>Exemple :</strong> Des abonnés qui reçoivent une notification quand une chaîne publie un nouveau contenu.">🌍 <strong>Example:</strong> Subscribers receiving a notification when a channel publishes new content.</p>
+      <div class="mini-uml">
+        <svg viewBox="0 0 360 190" width="100%" role="img" aria-label="Observer UML diagram">
+          <rect x="20" y="15" width="110" height="52" rx="8" fill="#fff" stroke="#8B5CF6" stroke-width="2"/><text x="75" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#6D28D9">Observer</text><text x="75" y="55" text-anchor="middle" font-size="11" fill="#64748B">+ update()</text>
+          <rect x="230" y="15" width="110" height="52" rx="8" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2"/><text x="285" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#6D28D9">ConcreteObserver</text><text x="285" y="55" text-anchor="middle" font-size="11" fill="#64748B">+ update()</text>
+          <rect x="20" y="110" width="110" height="52" rx="8" fill="#fff" stroke="#0F2342" stroke-width="2"/><text x="75" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#0F2342">Subject</text><text x="75" y="150" text-anchor="middle" font-size="11" fill="#64748B">+ notify()</text>
+          <rect x="230" y="110" width="110" height="52" rx="8" fill="#0F2342"/><text x="285" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">ConcreteSubject</text><text x="285" y="150" text-anchor="middle" font-size="11" fill="#CBD5E1">+ notify()</text>
+          <line x1="230" y1="40" x2="130" y2="40" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr2)"/>
+          <line x1="285" y1="110" x2="75" y2="67" stroke="#0F2342" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr2)"/>
+          <line x1="130" y1="136" x2="230" y2="136" stroke="#0F2342" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="180" y="100" text-anchor="middle" font-size="11" fill="#64748B" data-en="notifies" data-fr="notifie">notifies</text>
+          <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0F2342"/></marker></defs>
+        </svg>
+      </div>
+      <div class="proscons" style="grid-template-columns:1fr">
+        <div class="pro" data-en="👍 <strong>Advantage:</strong> Loose coupling — Subject and Observers do not need to know each other in detail." data-fr="👍 <strong>Avantage :</strong> Couplage faible — le Subject et les Observers n'ont pas besoin de se connaître en détail.">👍 <strong>Advantage:</strong> Loose coupling — Subject and Observers do not need to know each other in detail.</div>
+        <div class="con" data-en="👎 <strong>Disadvantage:</strong> Can be hard to trace if many observers are notified at once." data-fr="👎 <strong>Inconvénient :</strong> Peut être difficile à suivre si beaucoup d'observers sont notifiés en même temps.">👎 <strong>Disadvantage:</strong> Can be hard to trace if many observers are notified at once.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide" id="slide-4">
+  <div class="slide-head">
+    <div>
+      <p class="kicker" data-en="How to document &amp; read • Slide 5 of 6" data-fr="Comment documenter et lire • Diapositive 5 sur 6">How to document &amp; read • Slide 5 of 6</p>
+      <h2 data-en="Anatomy of a Pattern — and How to Read UML" data-fr="Anatomie d'un patron — et comment lire UML">Anatomy of a Pattern — and How to Read UML</h2>
+      <p class="subtitle" data-en="Every pattern description has three essential elements." data-fr="Toute description de patron comporte trois éléments essentiels.">Every pattern description has three essential elements.</p>
+    </div>
+    <div class="badge">05 / 06<small data-en="≈ 4 min" data-fr="≈ 4 min">≈ 4 min</small></div>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><div class="icon sky">❓</div><h3 data-en="1. Problem" data-fr="1. Problème">1. Problem</h3><p data-en="What recurring difficulty are we trying to solve?" data-fr="Quelle difficulté récurrente essayons-nous de résoudre ?">What recurring difficulty are we trying to solve?</p></div>
+    <div class="card"><div class="icon teal">✅</div><h3 data-en="2. Solution" data-fr="2. Solution">2. Solution</h3><p data-en="What structure or organization addresses the problem?" data-fr="Quelle structure ou organisation répond au problème ?">What structure or organization addresses the problem?</p></div>
+    <div class="card"><div class="icon amber">⚖️</div><h3 data-en="3. Consequences" data-fr="3. Conséquences">3. Consequences</h3><p data-en="What are the advantages, disadvantages and trade-offs?" data-fr="Quels sont les avantages, les inconvénients et les compromis ?">What are the advantages, disadvantages and trade-offs?</p></div>
+  </div>
+
+  <div class="card" style="margin-top:16px;border-left:6px solid var(--teal)">
+    <div class="label" data-en="Example — Singleton in three lines" data-fr="Exemple — Singleton en trois lignes">Example — Singleton in three lines</div>
+    <div class="grid3" style="gap:12px">
+      <p style="font-size:14px" data-en="<strong>Problem:</strong> We need exactly one configuration manager." data-fr="<strong>Problème :</strong> Nous avons besoin d'un seul gestionnaire de configuration."><strong>Problem:</strong> We need exactly one configuration manager.</p>
+      <p style="font-size:14px" data-en="<strong>Solution:</strong> One shared instance + controlled access via getInstance()." data-fr="<strong>Solution :</strong> Une instance partagée + accès contrôlé via getInstance()."><strong>Solution:</strong> One shared instance + controlled access via getInstance().</p>
+      <p style="font-size:14px" data-en="<strong>Consequences:</strong> + Simple, controlled access &nbsp; − Risk of global state, harder testing." data-fr="<strong>Conséquences :</strong> + Accès simple et contrôlé &nbsp; − Risque d'état global, tests plus difficiles."><strong>Consequences:</strong> + Simple, controlled access &nbsp; − Risk of global state, harder testing.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="card">
+      <div class="label" data-en="How to read a UML class diagram" data-fr="Comment lire un diagramme UML">How to read a UML class diagram</div>
+      <div class="legend" style="flex-direction:column;gap:10px">
+        <span><span class="sym">+</span><b data-en="Public" data-fr="Public">Public</b> — <span data-en="accessible everywhere" data-fr="accessible partout">accessible everywhere</span></span>
+        <span><span class="sym">−</span><b data-en="Private" data-fr="Privé">Private</b> — <span data-en="only inside the class" data-fr="uniquement à l'intérieur de la classe">only inside the class</span></span>
+        <span><span class="sym">#</span><b data-en="Protected" data-fr="Protégé">Protected</b> — <span data-en="inside the class and its subclasses" data-fr="à l'intérieur de la classe et de ses sous-classes">inside the class and its subclasses</span></span>
+      </div>
+      <p style="margin-top:14px;font-size:14px" data-en="<strong>Relationships:</strong> arrow = uses / calls • line = association • dashed arrow = implements / inherits (simplified for beginners)." data-fr="<strong>Relations :</strong> flèche = utilise / appelle • ligne = association • flèche en pointillés = implémente / hérite (simplifié pour débutants)."><strong>Relationships:</strong> arrow = uses / calls • line = association • dashed arrow = implements / inherits (simplified for beginners).</p>
+    </div>
+
+    <div class="uml-wrap">
+      <h3 data-en="Annotated UML — Example Class" data-fr="UML annoté — Classe d'exemple">Annotated UML — Example Class</h3>
+      <svg viewBox="0 0 440 260" width="100%" role="img" aria-label="Annotated UML diagram">
+        <rect x="120" y="20" width="200" height="200" rx="10" fill="#fff" stroke="#0F2342" stroke-width="2"/>
+        <rect x="120" y="20" width="200" height="44" rx="10" fill="#0F2342"/>
+        <text x="220" y="48" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Student</text>
+        <line x1="120" y1="64" x2="320" y2="64" stroke="#E2E8F0" stroke-width="2"/>
+        <text x="135" y="90" font-size="13" fill="#1E293B">+ name : String</text>
+        <text x="135" y="114" font-size="13" fill="#1E293B">- grade : double</text>
+        <text x="135" y="138" font-size="13" fill="#1E293B"># id : int</text>
+        <line x1="120" y1="152" x2="320" y2="152" stroke="#E2E8F0" stroke-width="2"/>
+        <text x="135" y="178" font-size="13" fill="#1E293B">+ getGrade() : double</text>
+        <text x="135" y="202" font-size="13" fill="#1E293B">- calculate() : void</text>
+        <!-- callouts -->
+        <line x1="120" y1="42" x2="55" y2="42" stroke="#14B8A6" stroke-width="2"/><circle cx="55" cy="42" r="14" fill="#14B8A6"/><text x="55" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">1</text>
+        <line x1="120" y1="102" x2="55" y2="102" stroke="#14B8A6" stroke-width="2"/><circle cx="55" cy="102" r="14" fill="#14B8A6"/><text x="55" y="107" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">2</text>
+        <line x1="120" y1="177" x2="55" y2="177" stroke="#14B8A6" stroke-width="2"/><circle cx="55" cy="177" r="14" fill="#14B8A6"/><text x="55" y="182" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">3</text>
+        <line x1="320" y1="102" x2="385" y2="102" stroke="#F59E0B" stroke-width="2"/><circle cx="385" cy="102" r="14" fill="#F59E0B"/><text x="385" y="107" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">4</text>
+      </svg>
+      <div class="legend" style="justify-content:center;margin-top:6px">
+        <span><b>1</b> <span data-en="Class name" data-fr="Nom de la classe">Class name</span></span>
+        <span><b>2</b> <span data-en="Attributes" data-fr="Attributs">Attributes</span></span>
+        <span><b>3</b> <span data-en="Methods" data-fr="Méthodes">Methods</span></span>
+        <span><b>4</b> <span data-en="Visibility + − #" data-fr="Visibilité + − #">Visibility + − #</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide" id="slide-5">
+  <div class="slide-head">
+    <div>
+      <p class="kicker" data-en="Conclusion • Slide 6 of 6" data-fr="Conclusion • Diapositive 6 sur 6">Conclusion • Slide 6 of 6</p>
+      <h2 data-en="Use Patterns Wisely — Not Everywhere" data-fr="Utilisez les patrons avec sagesse — pas partout">Use Patterns Wisely — Not Everywhere</h2>
+      <p class="subtitle" data-en="A pattern is a tool, not a rule." data-fr="Un patron est un outil, pas une règle.">A pattern is a tool, not a rule.</p>
+    </div>
+    <div class="badge">06 / 06<small data-en="≈ 3 min" data-fr="≈ 3 min">≈ 3 min</small></div>
+  </div>
+
+  <div class="warn">
+    <h3 data-en="⚠️ Overengineering" data-fr="⚠️ La sur-ingénierie">⚠️ Overengineering</h3>
+    <p data-en="Overengineering means making software <strong>unnecessarily complicated</strong>. Applying a pattern without a real need makes code <strong>harder to understand, test and maintain</strong> — the opposite of what patterns are for." data-fr="La sur-ingénierie (overengineering) consiste à rendre le logiciel <strong>inutilement compliqué</strong>. Appliquer un patron sans besoin réel rend le code <strong>plus difficile à comprendre, à tester et à maintenir</strong> — l'inverse de l'objectif des patrons.">Overengineering means making software <strong>unnecessarily complicated</strong>. Applying a pattern without a real need makes code <strong>harder to understand, test and maintain</strong> — the opposite of what patterns are for.</p>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><div class="n">1</div><p data-en="Understand the problem first." data-fr="Comprenez d'abord le problème.">Understand the problem first.</p></div>
+    <div class="rule"><div class="n">2</div><p data-en="Prefer the simplest solution that works." data-fr="Préférez la solution la plus simple qui fonctionne.">Prefer the simplest solution that works.</p></div>
+    <div class="rule"><div class="n">3</div><p data-en="Use a pattern only when it provides a real benefit." data-fr="Utilisez un patron uniquement s'il apporte un bénéfice réel.">Use a pattern only when it provides a real benefit.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="card">
+      <div class="label" data-en="Recap" data-fr="Récapitulatif">Recap</div>
+      <ul class="checklist">
+        <li><span class="tick">✓</span><span data-en="Design Patterns are <strong>reusable design solutions</strong>." data-fr="Les patrons de conception sont des <strong>solutions de conception réutilisables</strong>.">Design Patterns are <strong>reusable design solutions</strong>.</span></li>
+        <li><span class="tick">✓</span><span data-en="Three families: <strong>Creational, Structural, Behavioral</strong>." data-fr="Trois familles : <strong>Créationnels, Structurels, Comportementaux</strong>.">Three families: <strong>Creational, Structural, Behavioral</strong>.</span></li>
+        <li><span class="tick">✓</span><span data-en="Three examples: <strong>Singleton, Adapter, Observer</strong>." data-fr="Trois exemples : <strong>Singleton, Adapter, Observer</strong>.">Three examples: <strong>Singleton, Adapter, Observer</strong>.</span></li>
+        <li><span class="tick">✓</span><span data-en="<strong>Key message:</strong> Design Patterns are useful tools, <strong>not mandatory rules</strong>." data-fr="<strong>Message clé :</strong> Les patrons de conception sont des outils utiles, <strong>pas des règles obligatoires</strong>."><strong>Key message:</strong> Design Patterns are useful tools, <strong>not mandatory rules</strong>.</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="keymsg">
+        <strong data-en="Design Patterns are useful tools, not mandatory rules." data-fr="Les patrons de conception sont des outils utiles, pas des règles obligatoires.">Design Patterns are useful tools, not mandatory rules.</strong>
+        <div style="margin-top:8px;color:#CBD5E1;font-size:14px" data-en="Thank you! 🙏" data-fr="Merci ! 🙏">Thank you! 🙏</div>
+      </div>
+      <div class="discussion">
+        <h3 data-en="💬 Discussion Question" data-fr="💬 Question de discussion">💬 Discussion Question</h3>
+        <p data-en="In your own project, where would a Singleton, an Adapter or an Observer really help — and where would it be overengineering?" data-fr="Dans votre propre projet, où un Singleton, un Adapter ou un Observer aiderait-il vraiment — et où serait-ce de la sur-ingénierie ?">In your own project, where would a Singleton, an Adapter or an Observer really help — and where would it be overengineering?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- SPEAKER NOTES -->
+<aside id="notes-panel">
+  <div class="notes-inner open" id="notes-inner">
+    <h3 data-en="🎤 Speaker Notes — explanations, examples &amp; transitions (≈ 23 minutes total)" data-fr="🎤 Notes du présentateur — explications, exemples et transitions (≈ 23 minutes au total)">🎤 Speaker Notes — explanations, examples &amp; transitions (≈ 23 minutes total)</h3>
+
+    <div class="note active" data-note="0">
+      <span class="time" data-en="Slide 1 • ≈ 3 minutes" data-fr="Diapositive 1 • ≈ 3 minutes">Slide 1 • ≈ 3 minutes</span>
+      <p data-en="Welcome the class and ask: “Have you ever solved the same design problem twice?” Introduce the definition slowly: a pattern is a general, reusable solution — not code to copy. Use the blueprint analogy: an architect adapts a proven plan to each house, just as we adapt a pattern to each project. Then introduce the Gang of Four and their 1994 book; read the four names and stress that they documented 23 patterns as a shared vocabulary. Transition: “Now let us organise these 23 patterns — they fall into three families.”" data-fr="Souhaitez la bienvenue à la classe et demandez : « Avez-vous déjà résolu deux fois le même problème de conception ? » Présentez lentement la définition : un patron est une solution générale et réutilisable — pas du code à copier. Utilisez l'analogie du plan d'architecte : un architecte adapte un plan éprouvé à chaque maison, comme nous adaptons un patron à chaque projet. Présentez ensuite le Gang des Quatre et leur livre de 1994 ; lisez les quatre noms et insistez sur le fait qu'ils ont documenté 23 patrons comme vocabulaire commun. Transition : « Organisons maintenant ces 23 patrons — ils se répartissent en trois familles. »">Welcome the class and ask: “Have you ever solved the same design problem twice?” Introduce the definition slowly: a pattern is a general, reusable solution — not code to copy. Use the blueprint analogy: an architect adapts a proven plan to each house, just as we adapt ... (15 KB left)
